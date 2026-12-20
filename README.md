@@ -116,7 +116,7 @@ sh verify.sh
 
 它會用這裡的原始碼重新編譯、打包，算出 SHA-256 再跟上面那個比。用 Oracle JDK 25（Windows）實測，跟正式環境（Red Hat JDK 21.0.13，Linux）編出來的完全一致。
 
-只有一行不是從原始碼來的：jar 工具會在 `MANIFEST.MF` 記下打包用的 JDK 版本（`Created-By`），`verify.sh` 把正式環境那一行原樣寫進去。其他內容（5 個 class 檔、時間戳記）全部是重新編出來的。
+jar 工具會在 MANIFEST 記下打包用的 JDK 版本（`Created-By`），只在 `MANIFEST.MF` 沒有這一行時才自動補上。這裡的 `MANIFEST.MF` 寫死了正式環境那一份的值（`21.0.13 (Red Hat, Inc.)`），所以用哪一家、哪一版的 JDK 都編得出同一個檔案；5 個 class 檔與時間戳記全部從原始碼產生。面板打包伺服器映像檔時，編譯用的 JDK 也固定在 Eclipse Temurin 21.0.13（2026-12-21 起），不會因為系統更新而換掉。
 
 ### 3. 直接看編譯後的程式
 

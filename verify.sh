@@ -13,10 +13,9 @@ mkdir -p "$out/classes"
 # shellcheck disable=SC2046  # 原始碼的路徑不含空白
 javac --release 8 -Xlint:-options -encoding UTF-8 -d "$out/classes" $(find src -name '*.java' | sort)
 
-# 正式環境的 jar 是用 Red Hat 的 JDK 21.0.13 打包的，jar 工具會在 MANIFEST.MF 記下這一行（Created-By）。
-# 這裡把同一行原樣寫進去；其他內容（5 個 class 檔、時間戳記）全部從原始碼重新產生。
-printf 'Manifest-Version: 1.0\nPremain-Class: mcpanel.agent.Agent\nCreated-By: 21.0.13 (Red Hat, Inc.)\n' > "$out/MANIFEST.MF"
-jar --create --file "$out/jvm-agent.jar" --manifest "$out/MANIFEST.MF" --date=2026-01-01T00:00:00Z -C "$out/classes" .
+# MANIFEST.MF 寫死了 Created-By（正式環境那一份打包時記下的 JDK 版本）：jar 工具只在沒有這一行時才自動補上打包用的 JDK，
+# 所以用哪一家、哪一版的 JDK 編都會得到同一個檔案。
+jar --create --file "$out/jvm-agent.jar" --manifest MANIFEST.MF --date=2026-01-01T00:00:00Z -C "$out/classes" .
 
 if command -v sha256sum >/dev/null 2>&1; then
     actual="$(sha256sum "$out/jvm-agent.jar" | cut -d' ' -f1)"
